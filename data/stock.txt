@@ -1,1 +1,10 @@
-Latte,8
+Latte,7,25000
+Espresso,14,18000
+Americano,20,20000
+Cappuccino,12,25000
+Mocha,10,28000
+Caramel Latte,7,28000
+Matcha Latte,10,27000
+Chocolate,12,25000
+Lemon Tea,15,18000
+Croissant,10,22000

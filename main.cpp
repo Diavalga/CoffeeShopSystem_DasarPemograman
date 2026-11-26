@@ -1,22 +1,20 @@
 #include <iostream>
+#include "command.cpp"
 #include "adminSystem/stockSystem.cpp"
+#include "adminSystem/historySystem.cpp"
 #include "buyerSystem/order.cpp"
-#include "buyerSystem/receipt.cpp"
-
 using namespace std;
 
-bool passwordCheck() {
-    int percobaan = 0;
-    while (percobaan < 3) {
-        string password;
-        cout << "Password : ";
-        cin >> password;
-        if (password == "admin123") {
+const string PASSWORD_ADMIN = "admin123";
+const int MAKS_PERCOBAAN_PASSWORD = 3;
+
+bool passwordBenar() {
+    for (int percobaan = 0; percobaan < MAKS_PERCOBAAN_PASSWORD; percobaan++) {
+        string password = inputTeks("Password : ");
+        if (password == PASSWORD_ADMIN) {
             return true;
-        } else {
-            cout << "Password salah. Silakan coba lagi." << endl;
-            percobaan++;
         }
+        cout << "Password salah.\n";
     }
     return false;
 }
@@ -24,95 +22,65 @@ bool passwordCheck() {
 void adminMenu() {
     int pilihan;
     do {
-        cout << "[ Menu Admin ]" << endl;
-        cout << "==================" << endl;
-        cout << "1. Lihat Stok" << endl;
-        cout << "2. Tambah Stok" << endl;
-        cout << "3. Hapus Stok" << endl;
-        cout << "0. Kembali" << endl;
-        cout << "Anda : ";
-        cin >> pilihan;
+        cetakJudul("Menu Admin");
+        cout << "1. Lihat Stok\n";
+        cout << "2. Tambah Stok\n";
+        cout << "3. Hapus Stok\n";
+        cout << "4. Ubah Harga\n";
+        cout << "5. Lihat Riwayat Pembelian\n";
+        cout << "0. Kembali\n";
+        pilihan = inputAngka("Anda : ");
 
         switch (pilihan) {
             case 1:
-                viewStock();
+                lihatStok();
                 break;
             case 2:
-                inputStock();
+                tambahStok();
                 break;
             case 3:
-                deleteStock();
+                hapusStok();
+                break;
+            case 4:
+                ubahHarga();
+                break;
+            case 5:
+                lihatRiwayat();
                 break;
             case 0:
-                cout << "Kembali ke menu utama." << endl;
+                cout << "Kembali ke menu utama.\n\n";
                 break;
             default:
-                cout << "Pilihan tidak valid. Silakan coba lagi." << endl;
-                break;
+                cout << "Pilihan tidak valid. Silakan coba lagi.\n\n";
         }
     } while (pilihan != 0);
 }
 
-void buyerMenu() {
+int main() {
     int pilihan;
     do {
-        cout << "[ Menu Pembeli ]" << endl;
-        cout << "==================" << endl;
-        cout << "1. Lihat Menu" << endl;
-        cout << "2. Buat Pesanan" << endl;
-        cout << "3. Lihat Riwayat Pesanan" << endl;
-        cout << "0. Kembali" << endl;
-        cout << "Anda : ";
-        cin >> pilihan;
+        cetakJudul("Menu Utama");
+        cout << "1. Admin\n";
+        cout << "2. Pembeli\n";
+        cout << "0. Keluar\n";
+        pilihan = inputAngka("Anda : ");
 
         switch (pilihan) {
             case 1:
-                // lihatMenu();         // <- Tolong tambahin ini kalo udah ada fungsi buat liat menu
-                break;
-            case 2:
-                // buatPesanan();       // <- Tolong tambahin ini kalo udah ada fungsi buat bikin pesanan
-                break;
-            case 3:
-                // lihatRiwayat();      // <- Tolong tambahin ini kalo udah ada fungsi buat liat riwayat pesanan
-                break;
-            case 0:
-                cout << "Kembali ke menu utama." << endl;
-                break;
-            default:
-                cout << "Pilihan tidak valid. Silakan coba lagi." << endl;
-                break;
-        }
-    } while (pilihan != 0);
-}
-
-int main(){
-    int pilihan;
-    do {
-        cout << "[ Menu Utama ]" << endl;
-        cout << "==================" << endl;
-        cout << "1. Admin" << endl;
-        cout << "2. Pembeli" << endl;
-        cout << "0. Keluar" << endl;
-        cout << "Anda : ";
-        cin >> pilihan;
-
-        switch (pilihan) {
-            case 1:
-                if (passwordCheck()) {
+                if (passwordBenar()) {
                     adminMenu();
                 } else {
-                    cout << "Password salah. Akses ditolak." << endl;
+                    cout << "Akses ditolak.\n\n";
                 }
                 break;
             case 2:
-                buyerMenu();
+                orderMenu();
                 break;
             case 0:
-                cout << "Anda telah keluar dari program." << endl;
+                cout << "Anda telah keluar dari program.\n";
                 break;
             default:
-                cout << "Pilihan tidak valid, silakan coba lagi." << endl;
-                break;
+                cout << "Pilihan tidak valid. Silakan coba lagi.\n\n";
         }
     } while (pilihan != 0);
 

@@ -1,133 +1,204 @@
 #pragma once
 #include <iostream>
 #include <fstream>
+#include "../command.cpp"
 using namespace std;
 
-//bismillah
+const string FILE_STOK = "data/stock.txt";
+const int MAKS_STOK = 100;
+const int SELISIH_HURUF = 'a' - 'A';
 
-string nama[100];  //Ini buat nyimpen nama item 
-int jumlah[100];   //Ini buat nyimpen jumlah item
-int banyak = 0;    //Ini buat nyimpen banyak item yang ada di stock
+struct Item {
+    string nama;
+    int jumlah;
+    int harga;
+};
 
-//Ini buat mengubah string menjadi huruf kecil semua (casesensitive)
+Item stok[MAKS_STOK];
+int banyakItem = 0;
+
 string kecil(string teks) {
-    for (int i = 0; i < teks.length(); i++) {
+    int panjang = teks.length();
+    for (int i = 0; i < panjang; i++) {
         if (teks[i] >= 'A' && teks[i] <= 'Z') {
-            teks[i] = teks[i] + 32;
+            teks[i] += SELISIH_HURUF;
         }
     }
     return teks;
 }
 
-//ini buat cari item di stock, kalo ketemu return indexnya, kalo ga ketemu return -1
-int cariItem(string cari) {
-    for (int i = 0; i < banyak; i++) {
-        if (kecil(nama[i]) == kecil(cari)) {
+int cariItem(string namaCari) {
+    for (int i = 0; i < banyakItem; i++) {
+        if (kecil(stok[i].nama) == kecil(namaCari)) {
             return i;
         }
     }
     return -1;
 }
 
-//ini buat baca data dari file stock.txt
-void bacaData() {
-    banyak = 0;
-    ifstream file("data/stock.txt");
+bool itemDitemukan(int indexItem) {
+    if (indexItem != -1) {
+        return true;
+    }
+    cout << "Barang tidak ditemukan.\n\n";
+    return false;
+}
+
+bool namaValid(string namaItem) {
+    int posisiKoma = namaItem.find(',');
+    if (namaItem == "" || posisiKoma != -1) {
+        cout << "Nama tidak boleh kosong dan tidak boleh memakai koma.\n\n";
+        return false;
+    }
+    return true;
+}
+
+bool barisStokValid(string baris) {
+    int koma1 = baris.find(',');
+    int koma2 = baris.find(',', koma1 + 1);
+    return koma1 != -1 && koma2 != -1;
+}
+
+Item bacaBarisStok(string baris) {
+    int koma1 = baris.find(',');
+    int koma2 = baris.find(',', koma1 + 1);
+
+    Item item;
+    item.nama = baris.substr(0, koma1);
+    item.jumlah = stoi(baris.substr(koma1 + 1, koma2 - koma1 - 1));
+    item.harga = stoi(baris.substr(koma2 + 1));
+    return item;
+}
+
+void bacaStok() {
+    banyakItem = 0;
+    ifstream file(FILE_STOK);
     string baris;
-    while (getline(file, baris)) {
-        int koma = baris.find(',');
-        if (koma == -1) continue;  
-        nama[banyak] = baris.substr(0, koma);
-        jumlah[banyak] = stoi(baris.substr(koma + 1));
-        banyak++;
+
+    while (getline(file, baris) && banyakItem < MAKS_STOK) {
+        if (!barisStokValid(baris)) {
+            continue;
+        }
+        stok[banyakItem] = bacaBarisStok(baris);
+        banyakItem++;
     }
     file.close();
 }
 
-//ini buat simpan data ke file stock.txt
-void simpanData() {
-    ofstream file("data/stock.txt");
-    for (int i = 0; i < banyak; i++) {
-        file << nama[i] << "," << jumlah[i] << endl;
+void simpanStok() {
+    ofstream file(FILE_STOK);
+    for (int i = 0; i < banyakItem; i++) {
+        file << stok[i].nama << "," << stok[i].jumlah << "," << stok[i].harga << "\n";
     }
     file.close();
 }
 
-//ini buat nampilin stock ke layar
 void tampilStok() {
-    cout << "[ Stok Barang ]" << endl;
-    cout << "==================" << endl;
-
-    if (banyak == 0) {
-        cout << "Stok masih kosong." << endl;
+    if (banyakItem == 0) {
+        cout << "Stok masih kosong.\n\n";
         return;
     }
-    for (int i = 0; i < banyak; i++) {
-        cout << i + 1 << ". " << nama[i] << ", Jumlah: " << jumlah[i] << endl;
+    for (int i = 0; i < banyakItem; i++) {
+        cout << i + 1 << ". " << stok[i].nama
+             << ", Jumlah: " << stok[i].jumlah
+             << ", Harga: Rp" << stok[i].harga << "\n";
     }
     cout << "\n";
 }
 
-//ini buat liat stock
-void viewStock() {
-    bacaData();
-    tampilStok();
-
-    string keluar;
-    do {
-        cout << "[0.Keluar] : ";
-        cin >> keluar;
-        cout << endl;
-    } while (keluar != "0");
-}
-
-
-//ini buat input stock baru
-void inputStock() {
-    bacaData();
-    tampilStok();
-    string namaBaru;
-    int tambah;
-    cout << "Masukkan nama item : ";
-    cin.ignore();
-    getline(cin, namaBaru);
-    cout << "Masukkan jumlah item : ";
-    cin >> tambah;
-
-    int posisi = cariItem(namaBaru);
-    if (posisi != -1) {
-        jumlah[posisi] += tambah;
-        cout << "Item sudah ada, stok ditambah." << endl;
-    } else {
-        nama[banyak] = namaBaru;
-        jumlah[banyak] = tambah;
-        banyak++;
-        cout << "Item baru ditambahkan!\n" << endl;
+bool tambahItemBaru(string namaItem, int jumlahItem) {
+    if (banyakItem >= MAKS_STOK) {
+        cout << "Stok penuh, tidak bisa menambah barang baru.\n\n";
+        return false;
     }
-    simpanData();
+
+    int hargaItem = inputAngka("Masukkan harga (Rp) : ");
+    if (!angkaPositif(hargaItem, "Harga")) {
+        return false;
+    }
+
+    stok[banyakItem].nama = namaItem;
+    stok[banyakItem].jumlah = jumlahItem;
+    stok[banyakItem].harga = hargaItem;
+    banyakItem++;
+    cout << "Barang baru ditambahkan!\n\n";
+    return true;
 }
 
-//ini buat hapus stock
-void deleteStock() {
-    bacaData();
-    tampilStok();
-    string hapus;
-    cout << "Masukkan nama item yang ingin dihapus : ";
-    cin.ignore();
-    getline(cin, hapus);
+void hapusItemDiIndex(int indexItem) {
+    for (int i = indexItem; i < banyakItem - 1; i++) {
+        stok[i] = stok[i + 1];
+    }
+    banyakItem--;
+}
 
-    int posisi = cariItem(hapus);
-    if (posisi == -1) {
-        cout << "Item tidak ditemukan.\n" << endl;
+void tampilkanDaftarStok(string judul) {
+    cetakJudul(judul);
+    bacaStok();
+    tampilStok();
+    tungguKeluar();
+}
+
+void lihatStok() {
+    tampilkanDaftarStok("Stok Barang");
+}
+
+void tambahStok() {
+    bacaStok();
+    tampilStok();
+
+    string namaItem = inputTeks("Masukkan nama barang : ");
+    if (!namaValid(namaItem)) {
         return;
     }
 
-
-    for (int i = posisi; i < banyak - 1; i++) {
-        nama[i] = nama[i + 1];
-        jumlah[i] = jumlah[i + 1];
+    int jumlahTambah = inputAngka("Masukkan jumlah : ");
+    if (!angkaPositif(jumlahTambah, "Jumlah")) {
+        return;
     }
-    banyak--;
-    simpanData();
-    cout << "Item berhasil dihapus!\n" << endl;
+
+    int indexItem = cariItem(namaItem);
+    if (indexItem != -1) {
+        stok[indexItem].jumlah += jumlahTambah;
+        cout << "Barang sudah ada, stok ditambah.\n\n";
+        simpanStok();
+    } else if (tambahItemBaru(namaItem, jumlahTambah)) {
+        simpanStok();
+    }
+}
+
+void ubahHarga() {
+    bacaStok();
+    tampilStok();
+
+    string namaItem = inputTeks("Masukkan nama barang yang ingin diubah harganya : ");
+    int indexItem = cariItem(namaItem);
+    if (!itemDitemukan(indexItem)) {
+        return;
+    }
+
+    cout << "Harga sekarang Rp" << stok[indexItem].harga << "\n";
+    int hargaBaru = inputAngka("Masukkan harga baru (Rp) : ");
+    if (!angkaPositif(hargaBaru, "Harga")) {
+        return;
+    }
+
+    stok[indexItem].harga = hargaBaru;
+    simpanStok();
+    cout << "Harga berhasil diubah!\n\n";
+}
+
+void hapusStok() {
+    bacaStok();
+    tampilStok();
+
+    string namaItem = inputTeks("Masukkan nama barang yang ingin dihapus : ");
+    int indexItem = cariItem(namaItem);
+    if (!itemDitemukan(indexItem)) {
+        return;
+    }
+
+    hapusItemDiIndex(indexItem);
+    simpanStok();
+    cout << "Barang berhasil dihapus!\n\n";
 }
